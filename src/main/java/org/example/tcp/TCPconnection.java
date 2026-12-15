@@ -8,16 +8,16 @@ public class TCPconnection {
 
     private Socket socket;
 
-    // host name or ip-address
+    /** host name or ip-address */
     private final String host;
 
-    // port number
+    /** port number */
     private final int port;
 
-    //  timeout for connection in milliseconds
+    /**  timeout for connection in milliseconds */
     private final int connectionTimeOutMs;
 
-    // full constructor
+    /** full constructor */
     public TCPconnection (String host,
                           int port,
                           int connectionTimeOutMs) {
@@ -26,14 +26,14 @@ public class TCPconnection {
         this.connectionTimeOutMs = connectionTimeOutMs;
     }
 
-    // set connection
+    /** set connection */
     public void connect() throws IOException{
         Socket s = new Socket();
         s.connect(new InetSocketAddress(host, port), connectionTimeOutMs);
         this.socket = s;
     }
 
-    // close connection
+    /** close connection */
     public void close() {
         Socket s = socket;
         if (s != null && !s.isClosed()) {
@@ -44,4 +44,10 @@ public class TCPconnection {
             }
         }
     }
+
+    /** returns if socket is alive*/
+    public boolean isConnected() {
+        return socket != null && socket.isConnected();
+    }
+
 }

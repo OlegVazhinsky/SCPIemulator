@@ -11,12 +11,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TCPconnectionTest {
 
-    private ServerSocket server;   // локальный "прибор" для тестов
+    /** Local server */
+    private ServerSocket server;
     private int port;
 
     @BeforeEach
     void startLocalServer() throws IOException {
-        // порт 0 — система даст свободный, конфликты исключены
+        /** Port 0 — the system will provide a free connection, conflicts are excluded */
         server = new ServerSocket(0);
         port = server.getLocalPort();
     }
@@ -29,21 +30,16 @@ public class TCPconnectionTest {
     @Test
     void connectToFreePort_succeedsAndSocketIsConnected() throws IOException {
         TCPconnection conn = new TCPconnection("127.0.0.1", port, 1000);
-
         conn.connect();
-
-        assertTrue(conn.isConnected(), "socket должен быть подключён");
-
+        assertTrue(conn.isConnected(), "socket should be connected");
     }
 
     @Test
     void connectToFreePort_serverSideAccepts() throws IOException {
         TCPconnection conn = new TCPconnection("127.0.0.1", port, 1000);
-
         conn.connect();
         server.setSoTimeout(1000);
-
-        // сервер видит входящее подключение — значит, оно реально установлено
+        /** The server sees the incoming connection — which means it is actually established */
         Socket accepted = server.accept();
         assertFalse(accepted.isClosed());
         accepted.close();
@@ -51,40 +47,34 @@ public class TCPconnectionTest {
 
     @Test
     void connectToClosedPort_throwsIOException() {
-        // порт, на котором никто не слушает
+        /** The port where no one listens */
         TCPconnection conn = new TCPconnection("127.0.0.1", 1, 500);
-
         assertThrows(IOException.class, conn::connect);
     }
 
     @Test
     void connectToUnreachableHost_timesOut() {
-        // 10.255.255.1 — не маршрутизируется, соединение висит до таймаута
+        /** 10.255.255.1 — not routable, connection hangs until timeout */
         TCPconnection conn = new TCPconnection("10.255.255.1", 5025, 500);
-
         long start = System.currentTimeMillis();
         assertThrows(IOException.class, conn::connect);
         long elapsed = System.currentTimeMillis() - start;
-
-        // таймаут сработал и не даёт висеть вечно
-        assertTrue(elapsed < 5000, "connect должен уложиться в таймаут, а не висеть бесконечно");
+        /** The timeout has been triggered and prevents it from hanging indefinitely */
+        assertTrue(elapsed < 5000, "The connect operation must meet the timeout, not hang indefinitely");
     }
 
     @Test
     void closeAfterConnect_socketIsClosed() throws IOException {
         TCPconnection conn = new TCPconnection("127.0.0.1", port, 1000);
         conn.connect();
-
         conn.close();
-
         assertFalse(conn.isConnected());
     }
 
     @Test
     void closeBeforeConnect_doesNotThrow() {
         TCPconnection conn = new TCPconnection("127.0.0.1", port, 1000);
-
-        // socket == null — close() не должен упасть с NPE
+        /** Socket == null — close() should not throw an NPE */
         assertDoesNotThrow(conn::close);
     }
 
@@ -92,20 +82,18 @@ public class TCPconnectionTest {
     void closeTwice_isIdempotent() throws IOException {
         TCPconnection conn = new TCPconnection("127.0.0.1", port, 1000);
         conn.connect();
-
         conn.close();
-        assertDoesNotThrow(conn::close, "повторный close() безопасен");
+        assertDoesNotThrow(conn::close, "Repeated close() is safe");
         assertFalse(conn.isConnected());
     }
 
     @Test
     void reconnectAfterClose_works() throws IOException {
         TCPconnection conn = new TCPconnection("127.0.0.1", port, 1000);
-
         conn.connect();
         conn.close();
-        conn.connect(); // повторное подключение на том же объекте
-
-        assertFalse(conn.isConnected(), "после reconnect сокет снова жив");
+        /** Reconnection at the same facility */
+        conn.connect();
+        assertTrue(conn.isConnected(), "After reconnecting, the socket is alive again");
     }
 }

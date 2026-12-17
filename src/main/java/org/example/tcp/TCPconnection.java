@@ -28,26 +28,29 @@ public class TCPconnection {
 
     /** set connection */
     public void connect() throws IOException{
-        Socket s = new Socket();
-        s.connect(new InetSocketAddress(host, port), connectionTimeOutMs);
-        this.socket = s;
+        socket = new Socket();
+        socket.connect(new InetSocketAddress(host, port), connectionTimeOutMs);
     }
 
     /** close connection */
     public void close() {
-        Socket s = socket;
-        if (s != null && !s.isClosed()) {
+        if (socket != null && socket.isConnected()) {
             try {
-                s.close();
+                socket.close();
             } catch (IOException e) {
-                // socket is already closed. Do nothing.
+                // Connection is already closed. Do nothing.
             }
         }
     }
 
-    /** returns if socket is alive*/
+    /** returns true if socket is connected*/
     public boolean isConnected() {
-        return socket != null && socket.isConnected();
+        return socket != null && !socket.isClosed();
+    }
+
+    /** returns if socket is closed*/
+    public boolean isClosed() {
+        return socket != null && socket.isClosed();
     }
 
 }

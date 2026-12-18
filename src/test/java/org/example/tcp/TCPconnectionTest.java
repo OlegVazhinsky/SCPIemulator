@@ -1,3 +1,5 @@
+package org.example.tcp;
+
 import org.example.tcp.TCPconnection;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

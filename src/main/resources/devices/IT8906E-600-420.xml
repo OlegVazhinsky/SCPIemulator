@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    IT8906E-600-420
+-->
+<device name="IT8906E-600-420">
+
+    <!-- Начальное состояние прибора после включения -->
+    <state>
+        <variable name="voltage_set"    type="double" value="0.0"/>
+        <variable name="current_set"    type="double" value="0.0"/>
+        <variable name="input"          type="bool"   value="false"/>
+        <variable name="meas_voltage"   type="double" value="0.0"/>
+        <variable name="meas_current"   type="double" value="0.0"/>
+    </state>
+
+    <commands>
+
+        <!-- *IDN? - fixed answer -->
+        <command pattern="*IDN?">
+            <response>ITECH Ltd, IT89XX, 123456789123456789, 1.21</response>
+        </command>
+
+        <!-- *RST - reset -->
+        <command pattern="*RST">
+            <action>reset</action>
+        </command>
+
+        <!-- *TST? - selftest -->
+        <command pattern="*TST?">
+            <response>0</response>
+        </command>
+
+        <!-- MEAS:VOLT? - get measured voltage -->
+        <command pattern="MEAS:VOLT?">
+            <response>state:meas_voltage</response>
+        </command>
+
+        <!-- VOLT? - get set voltage -->
+        <command pattern="VOLT?">
+            <response>state:voltage_set</response>
+        </command>
+
+        <!-- Уставка тока -->
+        <command pattern="CURR {value}">
+            <action>set_current_set</action>
+        </command>
+
+        <command pattern="CURR?">
+            <response>state:current_set</response>
+        </command>
+
+        <!-- Выход вкл/выкл -->
+        <command pattern="OUTP {state}">
+            <action>set_output</action>
+        </command>
+
+        <command pattern="OUTP?">
+            <response>state:output_on</response>
+        </command>
+
+        <!-- Измерения: действие пересчитывает meas_* из состояния -->
+        <command pattern="MEAS:VOLT?">
+            <action>measure_voltage</action>
+            <response>state:meas_voltage</response>
+        </command>
+
+        <command pattern="MEAS:CURR?">
+            <action>measure_current</action>
+            <response>state:meas_current</response>
+        </command>
+
+    </commands>
+</device>

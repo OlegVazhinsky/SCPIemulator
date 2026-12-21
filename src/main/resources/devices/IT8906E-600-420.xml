@@ -1,55 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!--
-    IT8906E-600-420
--->
 <device name="IT8906E-600-420">
-
     <!-- Device state -->
     <state>
-        <variable name="voltage_set"    type="double" value="0.0"/>
-        <variable name="current_set"    type="double" value="0.0"/>
-        <variable name="input"          type="bool"   value="false"/>
-        <variable name="meas_voltage"   type="double" value="0.0"/>
-        <variable name="meas_current"   type="double" value="0.0"/>
+        <variable name="input"         type="bool"   value="false"/>
     </state>
-
     <commands>
-
         <!-- *IDN? - response -->
         <command pattern="*IDN?">
             <response>ITECH Ltd, IT89XX, 123456789123456789, 1.21</response>
         </command>
-
-        <!-- *RST - command reset -->
-        <command pattern="*RST">
-            <action>reset</action>
-        </command>
-
         <!-- Comand to set input -->
         <command pattern="INP {state}">
             <action>set_input</action>
         </command>
-
         <!-- INP? - response -->
         <command pattern="INP?">
             <response>state:input</response>
         </command>
-
-        <!-- Command to set current -->
-        <command pattern="CURR {value}">
-            <action>set_current_set</action>
-        </command>
-
-        <!-- Set current response -->
-        <command pattern="CURR?">
-            <response>state:current_set</response>
-        </command>
-
-        <!-- Get measured current -->
-        <command pattern="MEAS:CURR?">
-            <response>state:meas_current</response>
-        </command>
-
     </commands>
 </device>
